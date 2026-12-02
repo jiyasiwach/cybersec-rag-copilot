@@ -12,6 +12,9 @@ services:
     envVars:
       - key: OPENAI_API_KEY
         sync: false
+      # Free Google AI Studio key: answers come from Gemini; embeddings stay on OPENAI_*.
+      - key: GEMINI_API_KEY
+        sync: false
       - key: OPENAI_BASE_URL
         value: https://openrouter.ai/api/v1
       - key: LLM_MODEL

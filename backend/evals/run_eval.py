@@ -84,7 +84,7 @@ def main() -> None:
 
     results = {
         "run_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "llm_model": settings.llm_model,
+        "llm_model": settings.chat_model,
         "embedding_model": settings.embedding_model,
         "counts": {"questions": len(spec["questions"]), "attacks": len(spec["attacks"]), "off_topic": len(spec["off_topic"])},
         "retrieval": retrieval,

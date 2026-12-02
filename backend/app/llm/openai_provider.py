@@ -9,8 +9,8 @@ from app.llm.provider import StreamResult, Usage
 
 class OpenAIProvider:
     def __init__(self) -> None:
-        self.client = OpenAI(api_key=settings.openai_api_key, base_url=settings.openai_base_url or None)
-        self.model = settings.llm_model
+        self.client = OpenAI(api_key=settings.chat_api_key, base_url=settings.chat_base_url)
+        self.model = settings.chat_model
 
     def stream(self, system: str, user: str, result: StreamResult) -> Iterator[str]:
         response = self.client.chat.completions.create(

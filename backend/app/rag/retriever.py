@@ -4,6 +4,7 @@ All three modes return the same shape so the API, prompt builder and evals don't
 one ran. Loaded once per process (see `get_retriever`).
 """
 import json
+import logging
 import pickle
 import re
 from dataclasses import dataclass
@@ -16,6 +17,8 @@ from rank_bm25 import BM25Okapi
 
 from app.config import settings
 from app.rag.tokenize import tokenize
+
+log = logging.getLogger(__name__)
 
 Mode = Literal["vector", "bm25", "hybrid"]
 COLLECTION = "cybersec"
@@ -115,9 +118,13 @@ class Retriever:
         elif mode == "bm25":
             ranked = self._bm25(query, CANDIDATES)
         else:
-            vec = [cid for cid, _ in self._vector(query, CANDIDATES)]
             kw = [cid for cid, _ in self._bm25(query, CANDIDATES)]
-            fused = rrf([vec, kw])
+            try:
+                vec = [cid for cid, _ in self._vector(query, CANDIDATES)]
+            except Exception:  # noqa: BLE001 - embedding service down: keyword search still answers
+                log.warning("vector search failed; hybrid falls back to BM25", exc_info=True)
+                vec = []
+            fused = rrf([vec, kw] if vec else [kw])
             ranked = sorted(fused.items(), key=lambda kv: kv[1], reverse=True)
 
         # exact-ID boost: a chunk whose doc_id is named in the query goes first
