@@ -1,7 +1,8 @@
 # Backend image. Build from the REPO ROOT (it needs ../data):
 #   docker build -f backend/Dockerfile -t cybersec-backend .
 #
-# The ChromaDB + BM25 index is built from the committed data/processed/chunks.jsonl:
+# The ChromaDB + BM25 index is committed (backend/chroma, backend/data/bm25.pkl) and used as is.
+# If it is missing it is built from the committed data/processed/chunks.jsonl:
 #   - at image build time when a key is available (BuildKit secret `openai_key`, or a Render
 #     secret file at /etc/secrets/openai_key, or OPENAI_API_KEY as a build arg), or
 #   - at container start (start.sh) otherwise. Either way no persistent disk is needed.
@@ -29,7 +30,8 @@ RUN --mount=type=secret,id=openai_key,required=false \
     KEY="$OPENAI_API_KEY"; \
     [ -z "$KEY" ] && [ -f /run/secrets/openai_key ] && KEY="$(cat /run/secrets/openai_key)"; \
     [ -z "$KEY" ] && [ -f /etc/secrets/openai_key ] && KEY="$(cat /etc/secrets/openai_key)"; \
-    if [ -n "$KEY" ]; then OPENAI_API_KEY="$KEY" python -m ingest.build_index; \
+    if [ -f data/bm25.pkl ] && [ -f chroma/chroma.sqlite3 ]; then echo "using the committed index"; \
+    elif [ -n "$KEY" ]; then OPENAI_API_KEY="$KEY" python -m ingest.build_index; \
     else echo "no key at build time; index will be built on first start"; fi
 
 EXPOSE 8000

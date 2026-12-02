@@ -10,8 +10,8 @@ data/raw/*
 
 # vector index + BM25 pickle (rebuilt by ingest/build_index.py)
 chroma/
-backend/chroma/
-backend/data/bm25.pkl
+# backend/chroma/ and backend/data/bm25.pkl are committed: the deploy uses them instead of
+# re-embedding all 948 chunks on every build.
 
 # python
 .venv/
